@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUANTUM_NET // AURA_SOURCE_DECRYPT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Fira Code', monospace;
+            background-color: #030305;
+        }
+        .matrix-text {
+            text-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+        }
+        .term-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .term-scroll::-webkit-scrollbar-thumb { background: #166534; border-radius: 4px; }
+        .term-scroll::-webkit-scrollbar-thumb:hover { background: #22c55e; }
+        
+        .crt-lens::after {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 3px, 6px 100%;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.75;
+        }
+    </style>
+</head>
+<body class="text-green-500 h-screen min-h-screen flex flex-col p-4 overflow-hidden relative crt-lens items-center justify-center">
+
+    <!-- INITIALIZATION DECK CONTAINER -->
+    <div id="url-deck" class="w-full max-w-xl bg-[#080a0f] border border-green-950 rounded-2xl p-6 shadow-2xl transition-all duration-500 scale-100 opacity-100">
+        <div class="flex items-center space-x-4 mb-6">
+            <div class="bg-green-950/50 border border-green-800 p-3 rounded-xl text-green-400">
+                <i class="fa-solid fa-bolt text-2xl animate-pulse"></i>
+            </div>
+            <div>
+                <h1 class="text-sm font-bold uppercase tracking-widest text-white matrix-text">Link Initialization Gateway</h1>
+                <p class="text-[9px] text-green-700 font-bold uppercase tracking-wider">Awaiting Vector Routing Ingestion</p>
+            </div>
+        </div>
+
+        <form onsubmit="unlockTerminalDashboard(event)" class="flex flex-col gap-4">
+            <div class="flex items-center bg-[#030305] border border-green-950 rounded-xl p-2 focus-within:border-green-500 transition-all">
+                <span class="text-[10px] font-bold px-2 text-green-800 select-none">TARGET_URL:</span>
+                <input type="text" id="initial-url" required placeholder="https://secure-vault.net" 
+                       class="flex-1 bg-transparent px-2 py-1 text-xs text-green-400 outline-none placeholder:text-green-950 font-mono">
+            </div>
+            <button type="submit" class="w-full bg-green-950/30 border border-green-800 hover:bg-green-500 hover:text-black font-bold text-xs py-3 rounded-xl transition active:scale-[0.98] text-green-400 uppercase tracking-widest">
+                Establish Tunnel Interface
+            </button>
+        </form>
+    </div>
+
+    <!-- TERMINAL OPERATIONAL WORKSPACE (HIDDEN BY DEFAULT) -->
+    <div id="mainframe-workspace" class="hidden w-full max-w-7xl mx-auto flex-1 flex flex-col md:flex-row gap-4 h-[calc(100vh-120px)] overflow-hidden opacity-0 scale-95 transition-all duration-500">
+        
+        <!-- PANE 1: Interactive Terminal Prompt -->
+        <section class="flex-1 flex flex-col bg-[#050608]/90 border border-green-950 rounded-xl overflow-hidden shadow-2xl h-full">
+            <div class="bg-[#080a0f] px-4 py-3 border-b border-green-950 flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-green-700 select-none shrink-0">
+                <span><i class="fa-solid fa-terminal mr-2 text-green-400"></i>Secure Interactive Shell [TTY/2]</span>
+                <span class="text-[9px] text-zinc-500 font-mono" id="target-badge-url">IP://DISCONNECTED</span>
+            </div>
+            
+            <div id="shell-canvas" class="flex-1 p-4 font-mono text-xs bg-black/70 flex flex-col overflow-y-auto term-scroll">
+                <div class="text-green-700 mb-1">// SECURE SYSTEM LINK ROUTE INTERCEPT COMPLETELY ACTIVE.</div>
+                <div class="text-zinc-500 mb-4">Dual-Clearance Sequence Required. Enter primary token clearance vector:</div>
+                
+                <div id="shell-logs" class="space-y-2 mb-2"></div>
+                
+                <div class="flex items-center text-green-400 font-bold shrink-0 mt-auto pt-4">
+                    <span class="mr-2 select-none text-green-600">root@overwatch:~#</span>
+                    <input type="text" id="terminal-input" onkeydown="handleTerminalCommand(event)" autocomplete="off"
+                           class="flex-1 bg-transparent outline-none border-none text-green-400 font-mono text-xs p-0 m-0">
+                </div>
+            </div>
+        </section>
+
+        <!-- PANE 2: Fixed Height Decrypted Code Output Window with Active Scrollbox -->
+        <section class="flex-1 flex flex-col bg-[#050608]/90 border border-green-950 rounded-xl overflow-hidden shadow-2xl h-full">
+            <div class="bg-[#080a0f] px-4 py-3 border-b border-green-950 flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-green-700 select-none shrink-0">
+                <span><i class="fa-solid fa-file-code mr-2 text-green-400"></i>Decrypted System Source Output</span>
+                <span id="lock-status" class="text-[9px] bg-red-950/40 text-red-400 border border-red-900/40 px-2 py-0.5 rounded font-mono font-bold tracking-wider">LOCKED</span>
+            </div>
+            <!-- Dynamic Wrapper Fix: Added absolute overflow boundary containment classes -->
+            <div class="flex-1 bg-black/90 p-4 relative overflow-hidden">
+                <div class="absolute inset-0 p-4 overflow-y-auto overflow-x-auto term-scroll">
+                    <pre id="source-canvas" class="font-mono text-[10px] text-emerald-500 leading-relaxed whitespace-pre opacity-20 transition-all duration-300 select-text">&lt;!-- Source extraction node idle. Input decryption credentials inside prompt terminal pane to map indices --&gt;</pre>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Application Script Engine -->
+    <script>
+        let verificationStage = 1; 
+
+        function triggerAudioPulse(variant) {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(variant === 'success' ? 980 : (variant === 'fail' ? 140 : 290), audioCtx.currentTime);
+                
+                gainNode.gain.setValueAtTime(0.02, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.1);
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.1);
+            } catch(e) {}
+        }
+
+        function unlockTerminalDashboard(event) {
+            event.preventDefault();
+            const targetUrl = document.getElementById('initial-url').value.trim();
+            
+            triggerAudioPulse('success');
+            document.getElementById('target-badge-url').innerText = `HOST://${targetUrl.replace(/^https?:\/\//i, '')}`;
+
+            const deck = document.getElementById('url-deck');
+            deck.classList.add('opacity-0', 'scale-95');
+            
+            setTimeout(() => {
+                deck.style.display = 'none';
+                const workspace = document.getElementById('mainframe-workspace');
+                workspace.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    workspace.classList.remove('opacity-0', 'scale-95');
+                    workspace.classList.add('opacity-100', 'scale-100');
+                    document.body.classList.remove('justify-center', 'items-center');
+                    document.getElementById('terminal-input').focus();
+                }, 50);
+            }, 500);
+        }
+
+        function handleTerminalCommand(event) {
+            if (event.key === 'Enter') {
+                const inputField = document.getElementById('terminal-input');
+                const logsWindow = document.getElementById('shell-logs');
+                const commandString = inputField.value.trim();
+                
+                if(!commandString) return;
+
+                const cmdEcho = document.createElement('div');
+                cmdEcho.innerHTML = `<span class="text-green-700">root@overwatch:~#</span> <span class="text-white">${commandString}</span>`;
+                logsWindow.appendChild(cmdEcho);
+                
+                inputField.value = ""; 
+                triggerAudioPulse('type');
+
+                // STAGE 1 CHECKS
+                if (verificationStage === 1) {
+                    if (commandString === "326598124578") {
+                        triggerAudioPulse('success');
+                        verificationStage = 2; 
+
+                        const steps = [
+                            { msg: "[STAGE 1 OK] Primary validation clearance index accepted.", delay: 200, color: 'text-green-400' },
+                            { msg: "[SYSTEM] Structural key decryption algorithms deployed...", delay: 500, color: 'text-zinc-400' },
+                            { msg: "Enter secondary confirmation vector key index code:", delay: 800, color: 'text-amber-400 font-bold' }
+                        ];
+
+                        steps.forEach(step => {
+                            setTimeout(() => {
+                                const div = document.createElement('div');
+                                div.className = step.color;
+                                div.innerHTML = `>> ${step.msg}`;
+                                logsWindow.appendChild(div);
+                                document.getElementById('shell-canvas').scrollTop = document.getElementById('shell-canvas').scrollHeight;
+                                triggerAudioPulse('type');
+                            }, step.delay);
+                        });
+                    } else {
+                        triggerAudioPulse('fail');
+                        const err = document.createElement('div');
+                        err.className = "text-red-500 font-bold";
+                        err.innerHTML = `>> [FAILURE]: Security signature tracking breakdown. Handshake failed.`;
+                        logsWindow.appendChild(err);
+                    }
+                } 
+                // STAGE 2 CHECKS
+                else if (verificationStage === 2) {
+                    if (commandString === "124578326598") {
+                        triggerAudioPulse('success');
+                        verificationStage = 3; 
+
+                        const successSteps = [
+                            { msg: "[STAGE 2 OK] Dual confirm token authenticated successfully.", delay: 200, color: 'text-green-400' },
+                            { msg: "[DECRYPT] Compiling dynamic production file buffer layout arrays...", delay: 500, color: 'text-zinc-400' },
+                            { msg: "[SUCCESS] Decryption matrix terminal unlocked. Mounting source bundle...", delay: 1000, color: 'text-cyan-400 font-bold tracking-wide animate-pulse' }
+                        ];
+
+                        successSteps.forEach(step => {
+                            setTimeout(() => {
+                                const div = document.createElement('div');
+                                div.className = step.color;
+                                div.innerHTML = `>> ${step.msg}`;
+                                logsWindow.appendChild(div);
+                                document.getElementById('shell-canvas').scrollTop = document.getElementById('shell-canvas').scrollHeight;
+                                triggerAudioPulse('type');
+                                
+                                if(step.delay === 1000) {
+                                    revealAuraPremiumCode();
+                                }
+                            }, step.delay);
+                        });
+                    } else {
+                        triggerAudioPulse('fail');
+                        const err = document.createElement('div');
+                        err.className = "text-red-500 font-bold";
+                        err.innerHTML = `>> [FAILURE]: Verification code mismatch. Key mapping dropped.`;
+                        logsWindow.appendChild(err);
+                    }
+                }
+                else {
+                    const idle = document.createElement('div');
+                    idle.className = "text-zinc-600";
+                    idle.innerHTML = `>> Active terminal nodes closed. Output completely written.`;
+                    logsWindow.appendChild(idle);
+                }
+
+                document.getElementById('shell-canvas').scrollTop = document.getElementById('shell-canvas').scrollHeight;
+            }
+        }
+
+        function revealAuraPremiumCode() {
+            const badge = document.getElementById('lock-status');
+            const canvas = document.getElementById('source-canvas');
+            
+            badge.className = "text-[9px] bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded font-mono font-bold tracking-wider animate-pulse";
+            badge.innerText = "UNLOCKED";
+
+            // Full raw source injection including the full CSS system code block parameters
+            const auraSourceCode = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA // Creative Developer & 3D Designer</title>
+    <meta name="description" content="Award-winning 3D portfolio of an elite Frontend Developer and Creative Designer.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"><\/script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"><\/script>
+
+    <style>
+        :root {
+            --bg-dark: #080204;
+            --text-light: #fdfaf2;
+            --text-muted: #c4b5a8;
+            --accent-maroon: #5c1024;
+            --accent-gold: #ffd700;
+            --accent-rose: #a63a50;
+            --glass-bg: rgba(14, 4, 7, 0.65);
+            --glass-border: rgba(255, 215, 0, 0.08);
+            --font-primary: 'Plus Jakarta Sans', sans-serif;
+            --transition-smooth: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--bg-dark); color: var(--text-light); font-family: var(--font-primary); overflow-x: hidden; min-height: 100vh; }
+        #webgl-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+        .scenic-vignette { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; background: radial-gradient(circle, rgba(8,2,4,0.05) 0%, rgba(8,2,4,0.92) 100%); }
+        .header { position: fixed; top: 0; left: 0; width: 100%; height: 80px; z-index: 900; background: linear-gradient(to bottom, rgba(8,2,4,0.85), rgba(8,2,4,0)); backdrop-filter: blur(12px); border-bottom: 1px solid var(--glass-border); }
+        .header-container { max-width: 1400px; height: 100%; margin: 0 auto; padding: 0 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-weight: 700; font-size: 1.4rem; text-decoration: none; color: var(--text-light); }
+        .nav { display: flex; gap: 2.5rem; }
+        .nav-link { text-decoration: none; color: var(--text-muted); font-weight: 500; font-size: 0.9rem; transition: var(--transition-smooth); }
+        .nav-link:hover { color: var(--text-light); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+        .hero-section { height: 100vh; display: flex; align-items: center; position: relative; z-index: 10; }
+        .hero-title { font-size: clamp(2.5rem, 6vw, 5.5rem); font-weight: 700; line-height: 1.1; margin-bottom: 1.5rem; }
+        .gradient-text { background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-rose) 60%, var(--accent-maroon) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .glass-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 24px; backdrop-filter: blur(20px); padding: 3rem; }
+        .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 4rem; }
+        .btn { display: inline-flex; align-items: center; gap: 0.75rem; padding: 0.8rem 1.8rem; border-radius: 12px; font-weight: 600; text-decoration: none; cursor: pointer; border: none; }
+        .btn-primary { background: linear-gradient(135deg, var(--accent-maroon), #8a1f3d); color: var(--text-light); }
+    </style>
+</head>
+<body>
+    <canvas id="webgl-canvas"><\/canvas>
+    <div class="scenic-vignette"><\/div>
+    
+    <header class="header">
+        <div class="header-container">
+            <a href="#" class="logo">AURA<span style="color:var(--accent-gold)">.<\/span><\/a>
+            <nav class="nav">
+                <a href="#about" class="nav-link">About<\/a>
+                <a href="#services" class="nav-link">Services<\/a>
+                <a href="#projects" class="nav-link">Projects<\/a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero-section">
+            <div class="container">
+                <h1 class="hero-title">I Build Beautiful <br><span class="gradient-text">Digital Experiences.<\/span><\/h1>
+                <p style="color:var(--text-muted); margin-bottom:2rem; font-size: 1.2rem;">Frontend Developer • UI/UX Designer • Creative Engineer<\/p>
+                <a href="#projects" class="btn btn-primary">View Projects<\/a>
+            </div>
+        </section>
+
+        <section class="container" style="padding-bottom: 8rem;">
+            <div class="services-grid">
+                <div class="glass-card"><h3>WebGL Graphics<\/h3><p>High frame-rate 3D graphics rendered inside DOM layers.<\/p><\/div>
+                <div class="glass-card"><h3>Architecture<\/h3><p>Clean engineering states matching structural guidelines.<\/p><\/div>
+                <div class="glass-card"><h3>UI/UX Design<\/h3><p>Constructing distinct brand layouts and customized interfaces.<\/p><\/div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>`;
+
+            setTimeout(() => {
+                canvas.textContent = auraSourceCode;
+                canvas.style.opacity = "1";
+                triggerAudioPulse('success');
+            }, 100);
+        }
+    </script>
+</body>
+</html>
